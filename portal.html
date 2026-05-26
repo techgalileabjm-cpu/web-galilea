@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Orang Tua | Sekolah Kristen Galilea</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ====== Topbar ringkas khusus portal ====== */
+    body { padding-top: 56px !important; }
+
+    .portal-topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: 56px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      padding-top: env(safe-area-inset-top);
+    }
+    .portal-topbar .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--brand-blue);
+    }
+    .portal-topbar .brand-mini img { width: 32px; height: auto; }
+    .portal-topbar .brand-mini .label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+    .portal-topbar .brand-mini .sub {
+      font-size: 0.68rem;
+      color: #777;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+    .portal-topbar .back-link {
+      font-size: 0.85rem;
+      color: var(--brand-blue);
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .portal-topbar .back-link:hover { background: rgba(30,58,138,0.08); }
+    @media (max-width: 480px) {
+      .portal-topbar { padding: 0 12px; }
+      .portal-topbar .brand-mini img { width: 28px; }
+      .portal-topbar .brand-mini .label { font-size: 0.85rem; }
+      .portal-topbar .brand-mini .sub { font-size: 0.62rem; }
+      .portal-topbar .back-link { font-size: 0.78rem; padding: 5px 8px; }
+    }
+
+    .portal-wrap {
+      min-height: calc(100vh - 56px - var(--h-footer));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .portal-card {
+      background: var(--card-main);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      text-align: center;
+    }
+    .portal-icon {
+      width: 64px;
+      height: 64px;
+      background: #eef2ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 28px;
+    }
+    .portal-card h2 {
+      color: var(--brand-blue);
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+    }
+    .portal-card .subtitle {
+      color: #555;
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+    .portal-input-wrap {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+    .portal-input-wrap label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brand-blue);
+      margin-bottom: 6px;
+    }
+    .portal-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #c7d2fe;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-family: monospace;
+      letter-spacing: 3px;
+      text-align: center;
+      text-transform: uppercase;
+      color: var(--brand-blue);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .portal-input:focus { border-color: var(--brand-blue); }
+    .portal-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--brand-blue);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .portal-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .portal-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .portal-error {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .portal-hint {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: #888;
+    }
+    @media (max-width: 992px) {
+      .portal-wrap { min-height: calc(100vh - var(--h-header-mobile) - var(--h-footer)); }
+    }
+
+    @media (max-width: 480px) {
+      .portal-wrap { padding: 24px 14px; }
+      .portal-card {
+        padding: 28px 22px;
+        border-radius: 14px;
+      }
+      .portal-icon { width: 56px; height: 56px; font-size: 24px; }
+      .portal-card h2 { font-size: 1.2rem; }
+      .portal-card .subtitle { font-size: 0.83rem; margin-bottom: 22px; }
+      .portal-input { font-size: 1rem; letter-spacing: 2px; padding: 11px 12px; }
+      .portal-btn { padding: 11px; font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR RINGKAS -->
+  <div class="portal-topbar">
+    <a href="index.html" class="brand-mini">
+      <img src="assets/images/logo.png" alt="Logo Sekolah Galilea">
+      <div>
+        <div class="label">Portal Orang Tua</div>
+        <div class="sub">Sekolah Galilea</div>
+      </div>
+    </a>
+    <a href="index.html" class="back-link">← Web Sekolah</a>
+  </div>
+
+  <div class="portal-wrap">
+    <div class="portal-card">
+      <div class="portal-icon">🔐</div>
+      <h2>Portal Orang Tua</h2>
+      <p class="subtitle">Masukkan kode akses yang diberikan oleh sekolah untuk melihat informasi putra/putri Anda.</p>
+
+      <div id="error-box" class="portal-error"></div>
+
+      <div class="portal-input-wrap">
+        <label for="kode">Kode Akses</label>
+        <input
+          id="kode"
+          class="portal-input"
+          type="text"
+          placeholder="GAL-XXXX-XXXX"
+          maxlength="13"
+          autocomplete="off"
+          autocapitalize="characters"
+        />
+      </div>
+
+      <button class="portal-btn" id="btn-login" onclick="doLogin()">Masuk</button>
+
+      <p class="portal-hint">Belum punya kode akses? Hubungi sekolah.</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2025 Sekolah Kristen Galilea. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script>
+    const { createClient } = supabase
+    const sb = createClient(
+      'https://texzbjlrnkepcberwlvi.supabase.co',
+      'sb_publishable_YhU2tkJrPnoRJkn3KBJahw_MJfDuayI'
+    )
+
+    // Kalau sudah login, langsung ke dashboard
+    if (sessionStorage.getItem('portal_siswa')) {
+      window.location.href = 'portal-dashboard.html'
+    }
+
+    // Format input otomatis huruf besar
+    document.getElementById('kode').addEventListener('input', function () {
+      this.value = this.value.toUpperCase()
+    })
+
+    // Enter = login
+    document.getElementById('kode').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doLogin()
+    })
+
+    async function doLogin() {
+      const kode = document.getElementById('kode').value.trim().toUpperCase()
+      const errorBox = document.getElementById('error-box')
+      const btn = document.getElementById('btn-login')
+
+      errorBox.style.display = 'none'
+
+      if (!kode) {
+        errorBox.textContent = 'Masukkan kode akses terlebih dahulu.'
+        errorBox.style.display = 'block'
+        return
+      }
+
+      btn.disabled = true
+      btn.textContent = 'Memeriksa...'
+
+      const { data, error } = await sb.rpc('portal_login', { p_kode: kode })
+
+      if (error || !data) {
+        errorBox.textContent = 'Kode akses tidak ditemukan. Periksa kembali kode Anda.'
+        errorBox.style.display = 'block'
+        btn.disabled = false
+        btn.textContent = 'Masuk'
+        return
+      }
+
+      sessionStorage.setItem('portal_siswa', JSON.stringify(data))
+      window.location.href = 'portal-dashboard.html'
+    }
+  </script>
+</body>
+</html>

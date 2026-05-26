@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Portal Orang Tua</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ====== Override body — topbar lebih ramping ====== */
+    body { padding-top: 56px !important; }
+
+    /* ====== Topbar ringkas khusus portal ====== */
+    .portal-topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: 56px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      padding-top: env(safe-area-inset-top);
+    }
+    .portal-topbar .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--brand-blue);
+    }
+    .portal-topbar .brand-mini img {
+      width: 32px;
+      height: auto;
+    }
+    .portal-topbar .brand-mini .label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+    .portal-topbar .brand-mini .sub {
+      font-size: 0.68rem;
+      color: #777;
+      margin-top: 2px;
+      letter-spacing: 0.3px;
+    }
+    .portal-topbar .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.85rem;
+      color: var(--brand-blue);
+      font-weight: 600;
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .portal-topbar .back-link:hover {
+      background: rgba(30,58,138,0.08);
+    }
+    @media (max-width: 480px) {
+      .portal-topbar { padding: 0 12px; }
+      .portal-topbar .brand-mini img { width: 28px; }
+      .portal-topbar .brand-mini .label { font-size: 0.85rem; }
+      .portal-topbar .brand-mini .sub { font-size: 0.62rem; }
+      .portal-topbar .back-link { font-size: 0.78rem; padding: 5px 8px; }
+    }
+
+    .dashboard {
+      max-width: 860px;
+      margin: 30px auto 90px;
+      padding: 0 20px;
+    }
+
+    /* Info siswa */
+    .siswa-card {
+      background: linear-gradient(135deg, var(--brand-blue), #2563eb);
+      color: white;
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(30,58,138,0.25);
+    }
+    .siswa-card .info h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: white;
+    }
+    .siswa-card .info p {
+      font-size: 0.85rem;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+    .siswa-avatar {
+      width: 56px;
+      height: 56px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .btn-logout {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-family: Georgia, serif;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+    /* Section card */
+    .section-card {
+      background: var(--card-main);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    }
+    .section-card h3 {
+      color: var(--brand-blue);
+      font-size: 1rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e0e7ff;
+    }
+
+    /* Tagihan tabel */
+    .tagihan-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .tagihan-table th {
+      text-align: left;
+      color: var(--brand-blue);
+      font-weight: 600;
+      padding: 6px 8px;
+      border-bottom: 2px solid #e0e7ff;
+    }
+    .tagihan-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid #f0f4ff;
+      color: #333;
+      vertical-align: middle;
+    }
+    .tagihan-table tr:last-child td { border-bottom: none; }
+
+    /* Status badge */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-lunas   { background: #d1fae5; color: #065f46; }
+    .badge-belum   { background: #fee2e2; color: #991b1b; }
+    .badge-cicilan { background: #fef3c7; color: #92400e; }
+
+    /* Pengumuman item */
+    .pengumuman-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #e0e7ff;
+    }
+    .pengumuman-item:last-child { border-bottom: none; }
+    .pengumuman-item .peng-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .pengumuman-item h4 {
+      color: var(--brand-blue);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .pengumuman-item .peng-meta {
+      font-size: 0.78rem;
+      color: #888;
+    }
+    .pengumuman-item .peng-target {
+      font-size: 0.72rem;
+      background: #eef2ff;
+      color: var(--brand-blue);
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .pengumuman-item p {
+      font-size: 0.875rem;
+      color: #444;
+      margin: 0;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 28px 0;
+      color: #aaa;
+      font-size: 0.875rem;
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, #f0f4ff 25%, #e0e7ff 50%, #f0f4ff 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      border-radius: 6px;
+      height: 16px;
+      margin-bottom: 8px;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Wrapper agar tabel bisa scroll horizontal di tablet */
+    .tagihan-wrap-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ============ TABLET (≤ 992px) ============ */
+    @media (max-width: 992px) {
+      .dashboard { margin: 40px auto 70px; }
+    }
+
+    /* ============ MOBILE (≤ 768px) ============ */
+    @media (max-width: 768px) {
+      .dashboard { margin: 30px auto 60px; padding: 0 14px; }
+
+      .siswa-card {
+        padding: 18px 18px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      .siswa-card > div:first-child { width: 100%; }
+      .siswa-card .info h2 { font-size: 1.1rem; }
+      .siswa-card .info p { font-size: 0.8rem; }
+      .siswa-avatar { width: 48px; height: 48px; font-size: 22px; }
+      .btn-logout { align-self: flex-end; padding: 6px 14px; font-size: 0.78rem; }
+
+      .section-card { padding: 16px; }
+      .section-card h3 { font-size: 0.95rem; margin-bottom: 12px; }
+
+      .pengumuman-item h4 { font-size: 0.92rem; }
+      .pengumuman-item p { font-size: 0.84rem; }
+      .pengumuman-item .peng-target { font-size: 0.68rem; }
+    }
+
+    /* ============ TABEL → CARD (≤ 640px) ============ */
+    @media (max-width: 640px) {
+      .tagihan-table,
+      .tagihan-table thead,
+      .tagihan-table tbody,
+      .tagihan-table tr,
+      .tagihan-table td { display: block; width: 100%; }
+
+      .tagihan-table thead { display: none; }
+
+      .tagihan-table tr {
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        background: #f8faff;
+        border: 1px solid #e0e7ff;
+        border-radius: 10px;
+      }
+
+      .tagihan-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 0 !important;
+        border: none !important;
+        font-size: 0.85rem;
+      }
+
+      .tagihan-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--brand-blue);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        flex-shrink: 0;
+      }
+    }
+
+    /* ============ TAGIHAN — CARD LAYOUT DI HP ============ */
+    @media (max-width: 600px) {
+      .tagihan-table thead { display: none; }
+      .tagihan-table, .tagihan-table tbody, .tagihan-table tr, .tagihan-table td {
+        display: block;
+        width: 100%;
+      }
+      .tagihan-table tr {
+        background: #fff;
+        border: 1px solid #e0e7ff;
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      }
+      .tagihan-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 0;
+        border: none;
+        font-size: 0.85rem;
+      }
+      .tagihan-table td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--brand-blue);
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+        margin-right: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR RINGKAS -->
+  <div class="portal-topbar">
+    <a href="index.html" class="brand-mini">
+      <img src="assets/images/logo.png" alt="Logo Sekolah Galilea">
+      <div>
+        <div class="label">Portal Orang Tua</div>
+        <div class="sub">Sekolah Galilea</div>
+      </div>
+    </a>
+    <a href="index.html" class="back-link">← Web Sekolah</a>
+  </div>
+
+  <main class="dashboard">
+
+    <!-- Info Siswa -->
+    <div class="siswa-card" id="siswa-card">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div class="siswa-avatar">👤</div>
+        <div class="info">
+          <h2 id="siswa-nama">Memuat...</h2>
+          <p id="siswa-nis"></p>
+          <p id="siswa-kelas"></p>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+
+    <!-- Pengumuman -->
+    <div class="section-card">
+      <h3>📢 Pengumuman</h3>
+      <div id="peng-list"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:80%"></div></div>
+    </div>
+
+    <!-- Tagihan -->
+    <div class="section-card">
+      <h3>📋 Tagihan & Status Pembayaran</h3>
+      <div id="tagihan-wrap">
+        <div class="skeleton" style="width:100%"></div>
+        <div class="skeleton" style="width:100%"></div>
+        <div class="skeleton" style="width:80%"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>&copy; 2025 Sekolah Kristen Galilea. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script>
+    const { createClient } = supabase
+    const sb = createClient(
+      'https://texzbjlrnkepcberwlvi.supabase.co',
+      'sb_publishable_YhU2tkJrPnoRJkn3KBJahw_MJfDuayI'
+    )
+
+    // Cek session
+    const siswa = JSON.parse(sessionStorage.getItem('portal_siswa') || 'null')
+    if (!siswa) window.location.href = 'portal.html'
+
+    // Isi info siswa
+    document.getElementById('siswa-nama').textContent  = siswa.nama_lengkap
+    document.getElementById('siswa-nis').textContent   = 'NIS: ' + siswa.nis
+    document.getElementById('siswa-kelas').textContent = siswa.kelas ? 'Kelas ' + siswa.kelas.nama : ''
+
+    function logout() {
+      sessionStorage.removeItem('portal_siswa')
+      window.location.href = 'portal.html'
+    }
+
+    function formatRupiah(n) {
+      return 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+    }
+
+    function formatTanggal(str) {
+      if (!str) return '-'
+      return new Date(str).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+    }
+
+    function namaBulan(n) {
+      const b = ['','Januari','Februari','Maret','April','Mei','Juni',
+                  'Juli','Agustus','September','Oktober','November','Desember']
+      return b[n] || '-'
+    }
+
+    // ── Load Pengumuman ──
+    async function loadPengumuman() {
+      // Ambil daftar kelas terpisah → bypass join schema cache
+      const { data: kelasList } = await sb.from('kelas').select('id, nama')
+      const kelasMap = new Map((kelasList || []).map(k => [k.id, k.nama]))
+
+      let query = sb.from('pengumuman').select('*').order('created_at', { ascending: false }).limit(10)
+
+      if (siswa.kelas_id) {
+        query = query.or(`kelas_id.is.null,kelas_id.eq.${siswa.kelas_id}`)
+      } else {
+        query = query.is('kelas_id', null)
+      }
+
+      const { data } = await query
+      const el = document.getElementById('peng-list')
+
+      if (!data || data.length === 0) {
+        el.innerHTML = '<p class="empty">Belum ada pengumuman.</p>'
+        return
+      }
+
+      el.innerHTML = data.map(p => {
+        const targetLabel = p.kelas_id
+          ? (kelasMap.get(p.kelas_id) || 'Kelas')
+          : 'Semua Siswa'
+        return `
+          <div class="pengumuman-item">
+            <div class="peng-header">
+              <h4>${p.judul}</h4>
+              <span class="peng-target">${targetLabel}</span>
+            </div>
+            <p class="peng-meta">${formatTanggal(p.tanggal)}</p>
+            <p>${p.isi}</p>
+          </div>
+        `
+      }).join('')
+    }
+
+    // ── Load Tagihan ──
+    async function loadTagihan() {
+      const { data: tagihan } = await sb
+        .from('tagihan')
+        .select('*, jenis_biaya(nama), pembayaran(jumlah_bayar, tanggal_bayar, metode)')
+        .eq('siswa_id', siswa.id)
+        .order('tahun', { ascending: false })
+        .order('bulan', { ascending: false, nullsFirst: false })
+
+      const wrap = document.getElementById('tagihan-wrap')
+
+      if (!tagihan || tagihan.length === 0) {
+        wrap.innerHTML = '<p class="empty">Belum ada tagihan.</p>'
+        return
+      }
+
+      const rows = tagihan.map(t => {
+        const statusLabel = t.status === 'lunas' ? 'Lunas' : t.status === 'cicilan' ? 'Cicilan' : 'Belum Bayar'
+        const statusClass = t.status === 'lunas' ? 'badge-lunas' : t.status === 'cicilan' ? 'badge-cicilan' : 'badge-belum'
+        const periodeLabel = t.bulan ? `${namaBulan(t.bulan)} ${t.tahun}` : t.tahun
+
+        const totalBayar = (t.pembayaran || []).reduce((s, p) => s + p.jumlah_bayar, 0)
+
+        return `
+          <tr>
+            <td data-label="Jenis">${t.jenis_biaya?.nama ?? '-'}</td>
+            <td data-label="Periode">${periodeLabel}</td>
+            <td data-label="Tagihan">${formatRupiah(t.nominal)}</td>
+            <td data-label="Dibayar">${totalBayar > 0 ? formatRupiah(totalBayar) : '-'}</td>
+            <td data-label="Status"><span class="badge ${statusClass}">${statusLabel}</span></td>
+          </tr>
+        `
+      }).join('')
+
+      wrap.innerHTML = `
+        <div class="tagihan-wrap-scroll">
+          <table class="tagihan-table">
+            <thead>
+              <tr>
+                <th>Jenis</th>
+                <th>Periode</th>
+                <th>Tagihan</th>
+                <th>Dibayar</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `
+    }
+
+    // Jalankan semua
+    loadPengumuman()
+    loadTagihan()
+  </script>
+</body>
+</html>
